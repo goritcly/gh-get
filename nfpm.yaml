@@ -4,6 +4,7 @@ platform: linux
 version: ${VERSION}
 section: utils
 priority: optional
+license: MIT
 maintainer: Goritcly
 description: |
   Install .deb packages from GitHub Releases with mirror/proxy acceleration.
