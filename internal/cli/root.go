@@ -1,6 +1,10 @@
 package cli
 
-import "github.com/spf13/cobra"
+import (
+	"fmt"
+
+	"github.com/spf13/cobra"
+)
 
 var Version = "0.1.0-dev"
 
@@ -23,6 +27,14 @@ func Execute() error {
 		newCleanCmd(),
 		newMirrorCmd(),
 		newConfigCmd(),
+		&cobra.Command{
+			Use:   "version",
+			Short: "Print version",
+			Args:  cobra.NoArgs,
+			Run: func(cmd *cobra.Command, args []string) {
+				fmt.Println("gh-get", Version)
+			},
+		},
 	)
 	return root.Execute()
 }

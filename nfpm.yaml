@@ -1,0 +1,20 @@
+name: gh-get
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: utils
+priority: optional
+maintainer: Goritcly
+description: |
+  Install .deb packages from GitHub Releases with mirror/proxy acceleration.
+  Simple TOML config, built-in package definitions, automatic fallback to
+  direct download when a mirror fails.
+homepage: https://github.com/goritcly/gh-get
+depends:
+  - dpkg
+  - apt
+contents:
+  - src: dist/gh-get-linux-${ARCH}
+    dst: /usr/bin/gh-get
+    file_info:
+      mode: 0755
