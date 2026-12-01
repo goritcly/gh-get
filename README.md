@@ -45,11 +45,13 @@ gh-get install cli/cli --tag v2.63.0
 gh-get install https://github.com/cli/cli/releases/tag/v2.63.0
 ```
 
-一个 release 里有多个 `.deb` 时会列出让你选，也可以用 glob 精确指定（支持 `{arch}`、`{version}` 占位符）：
+一个 release 里有多个 `.deb` 时会列出让你选，也可以用 glob 精确指定（支持 `{arch}`、`{version}`、`{x86_level}` 占位符）：
 
 ```bash
 gh-get install gohugoio/hugo --asset 'hugo_extended_{version}_linux-{arch}.deb'
 ```
+
+`{x86_level}` 会按本机 CPU 支持的 x86-64 微架构级别（v1–v4，读 `/proc/cpuinfo` 判定）从最高可用级别向下展开，自动选中能跑的最优变体。例如 mihomo 在支持 AVX2 的机器上装 `amd64-v3`，老 CPU 上自动落到 `amd64-v1`，无需手动挑选。
 
 ## 镜像与代理
 
@@ -99,7 +101,7 @@ completion bash|zsh|fish           生成 shell 补全
 
 ## 内置包
 
-bat、fd、ripgrep、gh、git-delta、hugo、caddy、hyperfine、hexyl、vivid、bottom、du-dust、git-cliff、watchexec、goreleaser、pastel、diskus、onefetch。
+bat、fd、ripgrep、gh、git-delta、hugo、caddy、hyperfine、hexyl、vivid、bottom、du-dust、git-cliff、watchexec、goreleaser、pastel、diskus、onefetch、mihomo。
 
 每个定义都对照真实 release 资产做过匹配校验（`GH_GET_TEST_NETWORK=1 go test ./internal/pkgdef -run Live`）。
 
@@ -112,6 +114,17 @@ name = "mytool"
 repo = "owner/mytool"
 asset = "mytool_{version}_{arch}.deb"   # 可选，glob；不写则自动匹配本机架构的 .deb
 description = "一句话描述"               # 可选
+```
+
+`asset` 也可以写成有序数组，按顺序尝试、第一个匹配到资产的模式生效，适合"先试最优变体、再回退基础版"：
+
+```toml
+name = "mihomo"
+repo = "MetaCubeX/mihomo"
+asset = [
+  "mihomo-linux-{arch}-{x86_level}-v{version}.deb",  # 先按 CPU 级别选 v3/v2/v1 变体
+  "mihomo-linux-{arch}-v{version}.deb",              # 非 amd64 或无变体时回退基础版
+]
 ```
 
 不想写定义？直接 `gh-get install owner/mytool` 即可，装完同样能被 `update`/`upgrade` 管理。

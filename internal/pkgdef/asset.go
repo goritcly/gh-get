@@ -2,6 +2,7 @@ package pkgdef
 
 import (
 	"path"
+	"strconv"
 	"strings"
 
 	"github.com/goritcly/gh-get/internal/github"
@@ -56,13 +57,52 @@ func Compatible(assetName, arch string) bool {
 	return true
 }
 
-// Select filters .deb assets by architecture and an optional glob pattern.
-// The pattern may contain {arch} and {version} placeholders.
-func Select(assets []github.Asset, arch, pattern, version string) []github.Asset {
-	if pattern != "" {
-		pattern = strings.ReplaceAll(pattern, "{arch}", arch)
-		pattern = strings.ReplaceAll(pattern, "{version}", version)
+// Select filters .deb assets by architecture and an ordered list of glob
+// patterns, returning the candidates from the first pattern that matches.
+// Patterns may contain {arch}, {version} and {x86_level} placeholders. An
+// empty list means "no glob filter" (all arch-compatible .deb assets).
+func Select(assets []github.Asset, arch string, patterns []string, version string) []github.Asset {
+	return selectWithLevel(assets, arch, patterns, version, x86Level(arch))
+}
+
+// selectWithLevel is Select with an explicit CPU level, so tests can exercise
+// {x86_level} expansion without reading /proc/cpuinfo.
+func selectWithLevel(assets []github.Asset, arch string, patterns []string, version string, level int) []github.Asset {
+	if len(patterns) == 0 {
+		patterns = []string{""}
 	}
+	for _, pat := range patterns {
+		for _, p := range expandPattern(pat, arch, version, level) {
+			if got := selectOne(assets, arch, p); len(got) > 0 {
+				return got
+			}
+		}
+	}
+	return nil
+}
+
+// expandPattern substitutes {arch} and {version}, then expands {x86_level}
+// into one pattern per level from the detected CPU level down to v1 (never
+// above it, so an older CPU never selects an instruction set it cannot run).
+// A pattern with {x86_level} yields nothing when level <= 0 (non-amd64 or
+// unknown CPU), letting the next fallback pattern take over.
+func expandPattern(pat, arch, version string, level int) []string {
+	pat = strings.ReplaceAll(pat, "{arch}", arch)
+	pat = strings.ReplaceAll(pat, "{version}", version)
+	if !strings.Contains(pat, "{x86_level}") {
+		return []string{pat}
+	}
+	if level <= 0 {
+		return nil
+	}
+	out := make([]string, 0, level)
+	for v := level; v >= 1; v-- {
+		out = append(out, strings.ReplaceAll(pat, "{x86_level}", "v"+strconv.Itoa(v)))
+	}
+	return out
+}
+
+func selectOne(assets []github.Asset, arch, pattern string) []github.Asset {
 	var out []github.Asset
 	for _, a := range assets {
 		if !strings.HasSuffix(strings.ToLower(a.Name), ".deb") {

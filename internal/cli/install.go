@@ -51,7 +51,7 @@ func newInstallCmd() *cobra.Command {
 }
 
 func installOne(ctx context.Context, cfg *config.Config, arg, tagFlag, assetPattern string) error {
-	repo, tag, pattern, err := resolveTarget(arg, assetPattern)
+	repo, tag, patterns, err := resolveTarget(arg, assetPattern)
 	if err != nil {
 		return err
 	}
@@ -72,23 +72,26 @@ func installOne(ctx context.Context, cfg *config.Config, arg, tagFlag, assetPatt
 	if err != nil {
 		return err
 	}
-	return applyRelease(ctx, cfg, repo, rel, pattern)
+	return applyRelease(ctx, cfg, repo, rel, patterns)
 }
 
 // resolveTarget maps a bare package name to its definition, or parses
 // owner/repo / release URL forms.
-func resolveTarget(arg, assetFlag string) (repo, tag, pattern string, err error) {
+func resolveTarget(arg, assetFlag string) (repo, tag string, patterns pkgdef.Patterns, err error) {
 	if def, ok, lerr := pkgdef.Lookup(arg); lerr != nil {
-		return "", "", "", lerr
+		return "", "", nil, lerr
 	} else if ok {
-		pattern = def.Asset
+		patterns = def.Asset
 		if assetFlag != "" {
-			pattern = assetFlag
+			patterns = pkgdef.Patterns{assetFlag}
 		}
-		return def.Repo, "", pattern, nil
+		return def.Repo, "", patterns, nil
 	}
 	repo, tag, err = github.ParseTarget(arg)
-	return repo, tag, assetFlag, err
+	if assetFlag != "" {
+		patterns = pkgdef.Patterns{assetFlag}
+	}
+	return repo, tag, patterns, err
 }
 
 func newGitHubClient(cfg *config.Config) (*github.Client, error) {
@@ -101,13 +104,13 @@ func newGitHubClient(cfg *config.Config) (*github.Client, error) {
 
 // applyRelease selects a .deb asset from the release, downloads it through
 // the mirror/proxy chain, installs it with apt and records it in state.
-func applyRelease(ctx context.Context, cfg *config.Config, repo string, rel *github.Release, pattern string) error {
+func applyRelease(ctx context.Context, cfg *config.Config, repo string, rel *github.Release, patterns pkgdef.Patterns) error {
 	arch, err := dpkg.Arch()
 	if err != nil {
 		return err
 	}
 	version := strings.TrimPrefix(rel.TagName, "v")
-	cands := pkgdef.Select(rel.Assets, arch, pattern, version)
+	cands := pkgdef.Select(rel.Assets, arch, patterns, version)
 	if len(cands) == 0 {
 		return fmt.Errorf("no .deb asset for %s in %s (assets: %s)", arch, rel.TagName, assetNames(rel.Assets))
 	}

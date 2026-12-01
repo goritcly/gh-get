@@ -1,0 +1,7 @@
+name = "mihomo"
+repo = "MetaCubeX/mihomo"
+asset = [
+  "mihomo-linux-{arch}-{x86_level}-v{version}.deb",
+  "mihomo-linux-{arch}-v{version}.deb",
+]
+description = "A rule-based tunnel in Go (Clash.Meta)"

@@ -21,7 +21,7 @@ func TestBuiltinsParse(t *testing.T) {
 		t.Fatalf("expected at least 10 builtin definitions, got %d", len(defs))
 	}
 	bat, ok := defs["bat"]
-	if !ok || bat.Repo != "sharkdp/bat" || bat.Asset == "" {
+	if !ok || bat.Repo != "sharkdp/bat" || len(bat.Asset) == 0 {
 		t.Fatalf("bat definition wrong: %+v", bat)
 	}
 }
@@ -71,6 +71,39 @@ func TestInvalidDefinition(t *testing.T) {
 	}
 	if _, err := parseDefinition([]byte(`name = "x"`), "x.toml"); err == nil {
 		t.Fatal("expected error for missing repo")
+	}
+}
+
+func TestAssetPatternsParsing(t *testing.T) {
+	strDef, err := parseDefinition([]byte("name = \"x\"\nrepo = \"a/b\"\nasset = \"x_{arch}.deb\"\n"), "x.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(strDef.Asset) != 1 || strDef.Asset[0] != "x_{arch}.deb" {
+		t.Fatalf("string asset parsed wrong: %v", strDef.Asset)
+	}
+
+	arrDef, err := parseDefinition([]byte("name = \"x\"\nrepo = \"a/b\"\nasset = [\"p1\", \"p2\"]\n"), "x.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(arrDef.Asset) != 2 || arrDef.Asset[0] != "p1" || arrDef.Asset[1] != "p2" {
+		t.Fatalf("array asset parsed wrong: %v", arrDef.Asset)
+	}
+
+	noDef, err := parseDefinition([]byte("name = \"x\"\nrepo = \"a/b\"\n"), "x.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(noDef.Asset) != 0 {
+		t.Fatalf("absent asset should be empty: %v", noDef.Asset)
+	}
+
+	if _, err := parseDefinition([]byte("name = \"x\"\nrepo = \"a/b\"\nasset = [\"p1\", 2]\n"), "x.toml"); err == nil {
+		t.Fatal("expected error for non-string array element")
+	}
+	if _, err := parseDefinition([]byte("name = \"x\"\nrepo = \"a/b\"\nasset = 3\n"), "x.toml"); err == nil {
+		t.Fatal("expected error for non-string/array asset")
 	}
 }
 

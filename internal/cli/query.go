@@ -133,17 +133,19 @@ func newShowCmd() *cobra.Command {
 				return fmt.Errorf("unknown package %q (not a builtin definition and not installed via gh-get)", name)
 			}
 
-			repo, pattern, desc := def.Repo, def.Asset, def.Description
+			repo, desc := def.Repo, def.Description
+			patterns := def.Asset
 			if !hasDef {
-				repo, pattern, desc = rec.Repo, rec.Asset, "(installed via owner/repo)"
+				repo, desc = rec.Repo, "(installed via owner/repo)"
+				patterns = pkgdef.Patterns{rec.Asset}
 			}
 			fmt.Printf("Package:     %s\n", name)
 			fmt.Printf("Repo:        https://github.com/%s\n", repo)
 			if desc != "" {
 				fmt.Printf("Description: %s\n", desc)
 			}
-			if pattern != "" {
-				fmt.Printf("Asset:       %s\n", pattern)
+			if len(patterns) > 0 {
+				fmt.Printf("Asset:       %s\n", strings.Join(patterns, ", "))
 			}
 			if v, ok := dpkg.InstalledVersion(name); ok {
 				fmt.Printf("Installed:   %s\n", v)
@@ -164,7 +166,7 @@ func newShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			cands := pkgdef.Select(rel.Assets, arch, pattern, strings.TrimPrefix(rel.TagName, "v"))
+			cands := pkgdef.Select(rel.Assets, arch, patterns, strings.TrimPrefix(rel.TagName, "v"))
 			if len(cands) == 1 {
 				fmt.Printf("Download:    %s\n", mirror.URLs(cfg, cands[0].URL)[0])
 			}

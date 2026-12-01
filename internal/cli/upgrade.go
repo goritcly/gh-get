@@ -143,18 +143,18 @@ func upgradeOne(ctx context.Context, cfg *config.Config, gh *github.Client, defs
 		return nil
 	}
 
-	pattern := ""
+	var patterns pkgdef.Patterns
 	if def, ok := defs[rec.Name]; ok {
-		pattern = def.Asset
+		patterns = def.Asset
 	}
-	if pattern == "" {
+	if len(patterns) == 0 {
 		tagVer := strings.TrimPrefix(rec.Tag, "v")
 		if strings.Contains(rec.Asset, tagVer) {
-			pattern = strings.ReplaceAll(rec.Asset, tagVer, "{version}")
+			patterns = pkgdef.Patterns{strings.ReplaceAll(rec.Asset, tagVer, "{version}")}
 		}
 	}
 	fmt.Fprintf(os.Stderr, "==> Upgrading %s: %s -> %s\n", rec.Name, installed, latest)
-	return applyRelease(ctx, cfg, rec.Repo, rel, pattern)
+	return applyRelease(ctx, cfg, rec.Repo, rel, patterns)
 }
 
 func sortedRecordNames(st *state.State) []string {

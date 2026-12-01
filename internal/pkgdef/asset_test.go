@@ -52,15 +52,15 @@ func TestSelect(t *testing.T) {
 		{Name: "bat-v0.24.0-x86_64-unknown-linux-musl.tar.gz", URL: "u4"},
 		{Name: "bat_0.24.0_all.deb", URL: "u5", Size: 10},
 	}
-	got := Select(assets, "amd64", "", "0.24.0")
+	got := Select(assets, "amd64", nil, "0.24.0")
 	if len(got) != 2 || got[0].Name != "bat_0.24.0_amd64.deb" || got[1].Name != "bat_0.24.0_all.deb" {
 		t.Fatalf("unexpected selection: %v", got)
 	}
-	got = Select(assets, "amd64", "bat_{version}_{arch}.deb", "0.24.0")
+	got = Select(assets, "amd64", []string{"bat_{version}_{arch}.deb"}, "0.24.0")
 	if len(got) != 1 || got[0].URL != "u1" {
 		t.Fatalf("pattern selection failed: %v", got)
 	}
-	got = Select(assets, "arm64", "bat_*_{arch}.deb", "0.24.0")
+	got = Select(assets, "arm64", []string{"bat_*_{arch}.deb"}, "0.24.0")
 	if len(got) != 1 || got[0].URL != "u2" {
 		t.Fatalf("glob selection failed: %v", got)
 	}
