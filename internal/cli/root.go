@@ -19,6 +19,9 @@ func Execute() error {
 		newShowCmd(),
 		newUpdateCmd(),
 		newUpgradeCmd(),
+		newRemoveCmd(),
+		newCleanCmd(),
+		newMirrorCmd(),
 		newConfigCmd(),
 	)
 	return root.Execute()

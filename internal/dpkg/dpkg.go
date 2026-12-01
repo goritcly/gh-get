@@ -48,6 +48,10 @@ func Remove(pkg string) error {
 	return runPrivileged("apt-get", "remove", "-y", pkg)
 }
 
+func Purge(pkg string) error {
+	return runPrivileged("apt-get", "purge", "-y", pkg)
+}
+
 func InstalledVersion(pkg string) (string, bool) {
 	out, err := exec.Command("dpkg-query", "-W", "-f=${Version}", pkg).Output()
 	if err != nil {
