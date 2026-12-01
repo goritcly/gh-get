@@ -1,0 +1,4 @@
+name = "caddy"
+repo = "caddyserver/caddy"
+asset = "caddy_{version}_linux_{arch}.deb"
+description = "Fast, extensible web server with automatic HTTPS"

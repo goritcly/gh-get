@@ -1,0 +1,4 @@
+name = "git-cliff"
+repo = "orhun/git-cliff"
+asset = "git-cliff-{version}.deb"
+description = "Changelog generator from git history"

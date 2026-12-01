@@ -1,0 +1,4 @@
+name = "ripgrep"
+repo = "BurntSushi/ripgrep"
+asset = "ripgrep_*_{arch}.deb"
+description = "Recursively search directories for a regex pattern (rg)"

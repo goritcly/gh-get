@@ -1,0 +1,4 @@
+name = "diskus"
+repo = "sharkdp/diskus"
+asset = "diskus_{version}_{arch}.deb"
+description = "Minimal, fast alternative to du -sh"

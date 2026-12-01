@@ -1,0 +1,4 @@
+name = "bat"
+repo = "sharkdp/bat"
+asset = "bat_{version}_{arch}.deb"
+description = "Cat clone with syntax highlighting and Git integration"

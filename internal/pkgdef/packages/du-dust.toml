@@ -1,0 +1,4 @@
+name = "du-dust"
+repo = "bootandy/dust"
+asset = "du-dust_*_{arch}.deb"
+description = "More intuitive version of du (dust)"

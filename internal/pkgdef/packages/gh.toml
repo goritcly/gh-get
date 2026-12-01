@@ -1,0 +1,4 @@
+name = "gh"
+repo = "cli/cli"
+asset = "gh_{version}_linux_{arch}.deb"
+description = "GitHub CLI"
