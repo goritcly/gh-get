@@ -1,4 +1,0 @@
-name = "git-delta"
-repo = "dandavison/delta"
-asset = "git-delta_{version}_{arch}.deb"
-description = "Syntax-highlighting pager for git, diff, and grep output"

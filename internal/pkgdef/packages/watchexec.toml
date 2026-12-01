@@ -1,4 +1,0 @@
-name = "watchexec"
-repo = "watchexec/watchexec"
-asset = "watchexec-{version}-*linux-gnu.deb"
-description = "Run commands when files change"

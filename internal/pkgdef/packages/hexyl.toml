@@ -1,4 +1,0 @@
-name = "hexyl"
-repo = "sharkdp/hexyl"
-asset = "hexyl_{version}_{arch}.deb"
-description = "Command-line hex viewer with colored output"

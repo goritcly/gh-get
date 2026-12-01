@@ -31,7 +31,7 @@ curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/goritcly/gh-get/
 
 ```bash
 gh-get mirror test --auto     # 测速所有候选镜像，自动选最快的
-gh-get install bat            # 内置定义，直接装
+gh-get install ripgrep        # 内置定义，直接装
 gh-get install sharkdp/fd     # 任意 GitHub 仓库，自动识别 .deb 资产
 gh-get update                 # 检查已装包的新版本
 gh-get upgrade                # 全部升级
@@ -101,7 +101,7 @@ completion bash|zsh|fish           生成 shell 补全
 
 ## 内置包
 
-bat、fd、ripgrep、gh、git-delta、hugo、caddy、hyperfine、hexyl、vivid、bottom、du-dust、git-cliff、watchexec、goreleaser、pastel、diskus、onefetch、mihomo。
+ripgrep、gh、caddy、mihomo。
 
 每个定义都对照真实 release 资产做过匹配校验（`GH_GET_TEST_NETWORK=1 go test ./internal/pkgdef -run Live`）。
 

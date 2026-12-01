@@ -1,4 +1,0 @@
-name = "pastel"
-repo = "sharkdp/pastel"
-asset = "pastel_{version}_{arch}.deb"
-description = "Command-line tool to generate, analyze and convert colors"

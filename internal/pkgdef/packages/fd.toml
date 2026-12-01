@@ -1,4 +1,0 @@
-name = "fd"
-repo = "sharkdp/fd"
-asset = "fd_{version}_{arch}.deb"
-description = "Simple, fast and user-friendly alternative to find"

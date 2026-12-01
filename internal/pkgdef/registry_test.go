@@ -17,12 +17,12 @@ func TestBuiltinsParse(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(defs) < 10 {
-		t.Fatalf("expected at least 10 builtin definitions, got %d", len(defs))
+	if len(defs) < 4 {
+		t.Fatalf("expected at least 4 builtin definitions, got %d", len(defs))
 	}
-	bat, ok := defs["bat"]
-	if !ok || bat.Repo != "sharkdp/bat" || len(bat.Asset) == 0 {
-		t.Fatalf("bat definition wrong: %+v", bat)
+	rg, ok := defs["ripgrep"]
+	if !ok || rg.Repo != "BurntSushi/ripgrep" || len(rg.Asset) == 0 {
+		t.Fatalf("ripgrep definition wrong: %+v", rg)
 	}
 }
 
@@ -34,12 +34,12 @@ func TestUserOverride(t *testing.T) {
 		t.Fatal(err)
 	}
 	override := `
-name = "bat"
-repo = "myfork/bat"
-asset = "bat_{version}_{arch}.deb"
+name = "ripgrep"
+repo = "myfork/ripgrep"
+asset = "ripgrep_{version}_{arch}.deb"
 description = "custom build"
 `
-	if err := os.WriteFile(filepath.Join(userDir, "bat.toml"), []byte(override), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(userDir, "ripgrep.toml"), []byte(override), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	custom := `
@@ -54,13 +54,13 @@ repo = "me/mytool"
 	if err != nil {
 		t.Fatal(err)
 	}
-	if defs["bat"].Repo != "myfork/bat" {
-		t.Fatalf("user override failed: %+v", defs["bat"])
+	if defs["ripgrep"].Repo != "myfork/ripgrep" {
+		t.Fatalf("user override failed: %+v", defs["ripgrep"])
 	}
 	if _, ok := defs["mytool"]; !ok {
 		t.Fatal("user-added definition missing")
 	}
-	if _, ok := defs["fd"]; !ok {
+	if _, ok := defs["gh"]; !ok {
 		t.Fatal("builtin definitions lost")
 	}
 }

@@ -1,4 +1,0 @@
-name = "bottom"
-repo = "ClementTsang/bottom"
-asset = "bottom_*_{arch}.deb"
-description = "Graphical process and system monitor (btm)"

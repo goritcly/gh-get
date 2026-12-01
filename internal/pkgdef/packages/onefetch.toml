@@ -1,4 +1,0 @@
-name = "onefetch"
-repo = "o2sh/onefetch"
-asset = "onefetch_{arch}.deb"
-description = "Git repository summary in the terminal"

@@ -26,7 +26,7 @@ func newInstallCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "install <name | owner/repo | release-url>...",
 		Short: "Install .deb packages from GitHub Releases",
-		Example: `  gh-get install bat
+		Example: `  gh-get install ripgrep
   gh-get install sharkdp/bat
   gh-get install cli/cli --tag v2.63.0
   gh-get install https://github.com/sharkdp/bat/releases/tag/v0.24.0

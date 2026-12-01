@@ -1,4 +1,0 @@
-name = "goreleaser"
-repo = "goreleaser/goreleaser"
-asset = "goreleaser_*_{arch}.deb"
-description = "Release automation tool for Go projects"

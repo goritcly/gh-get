@@ -1,4 +1,0 @@
-name = "vivid"
-repo = "sharkdp/vivid"
-asset = "vivid_{version}_{arch}.deb"
-description = "Generator for the LS_COLORS environment variable"

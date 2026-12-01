@@ -1,4 +1,0 @@
-name = "hugo"
-repo = "gohugoio/hugo"
-asset = "hugo_{version}_linux-{arch}.deb"
-description = "Static site generator (standard edition; use --asset 'hugo_extended_*' for extended)"
