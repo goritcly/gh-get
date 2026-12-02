@@ -19,3 +19,5 @@ contents:
     dst: /usr/bin/gh-get
     file_info:
       mode: 0755
+scripts:
+  postinstall: scripts/postinst.sh

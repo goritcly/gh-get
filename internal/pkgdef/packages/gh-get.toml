@@ -1,0 +1,4 @@
+name = "gh-get"
+repo = "goritcly/gh-get"
+asset = "gh-get_{version}_{arch}.deb"
+description = "gh-get itself (self-update)"

@@ -27,6 +27,7 @@ func Execute() error {
 		newCleanCmd(),
 		newMirrorCmd(),
 		newConfigCmd(),
+		newSelfRegisterCmd(),
 		&cobra.Command{
 			Use:   "version",
 			Short: "Print version",

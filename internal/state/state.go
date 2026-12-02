@@ -20,9 +20,32 @@ type State struct {
 	Packages map[string]Record `json:"packages"`
 }
 
+// systemStateDir is where root (e.g. a deb postinst) records packages. It is
+// merged into every user's state on read so deb-installed packages — notably
+// gh-get itself — are visible to non-root update/upgrade. Overridable in tests.
+var systemStateDir = "/var/lib/gh-get"
+
 func Load(dir string) (*State, error) {
+	s, err := loadFile(filepath.Join(dir, "state.json"))
+	if err != nil {
+		return nil, err
+	}
+	if dir != systemStateDir {
+		if sys, serr := loadFile(filepath.Join(systemStateDir, "state.json")); serr == nil {
+			for name, rec := range sys.Packages {
+				if _, ok := s.Packages[name]; !ok {
+					s.Packages[name] = rec
+				}
+			}
+		}
+	}
+	return s, nil
+}
+
+// loadFile reads one state.json, returning an empty State when it is absent.
+func loadFile(path string) (*State, error) {
 	s := &State{Packages: map[string]Record{}}
-	data, err := os.ReadFile(filepath.Join(dir, "state.json"))
+	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
 		return s, nil
 	}
